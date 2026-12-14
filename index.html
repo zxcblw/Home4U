@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Home4U — поиск и аренда жилья.">
+  <title>Home4U — аренда жилья</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js"></script>
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#" aria-label="Home4U — главная">Home4U</a>
+
+    <button class="burger" id="burger" type="button" aria-label="Открыть меню"
+      aria-expanded="false" aria-controls="header-menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <form class="search-form" id="search-form" role="search">
+      <label class="visually-hidden" for="search-input">Поиск жилья</label>
+      <input id="search-input" name="search" type="search" placeholder="Поиск жилья..." autocomplete="off">
+      <button class="search-button" type="submit" aria-label="Найти жильё">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      </button>
+    </form>
+
+    <nav class="header-menu" id="header-menu" aria-label="Главная навигация">
+      <a href="#listings">Объявления</a>
+      <a href="#how-it-works">Как это работает</a>
+      <button class="profile-button" id="profile-open" type="button" aria-label="Открыть профиль">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"></circle><circle cx="24" cy="18" r="7"></circle><path d="M10 38c2-8 9-11 14-11s12 3 14 11"></path></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="listings-section" id="listings" aria-label="Доступное жильё">
+      <div class="section-heading">
+        <div>
+          <h1>Найдите жильё для себя</h1>
+          <p>Выбирайте жильё и связывайтесь с арендодателями напрямую.</p>
+        </div>
+        <button class="primary-button" id="create-open" type="button">+ Создать объявление</button>
+      </div>
+      <div class="loader" id="loader" role="status" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="loader-text">Загрузка объявлений…</span>
+      </div>
+      <div class="error-state" id="error-state" role="alert" hidden>
+        <p id="error-text"></p>
+        <button class="primary-button" id="retry-button" type="button">Повторить</button>
+      </div>
+      <div class="listing-grid" id="listing-grid" aria-live="polite">
+      
+      </div>
+      <p class="empty-message" id="empty-message" hidden>По вашему запросу ничего не найдено.</p>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <h2>Как работает Home4U</h2>
+      <div class="how-grid">
+        <article><span>01</span><h3>Найдите жильё</h3><p>Используйте поиск, чтобы найти подходящее объявление.</p></article>
+        <article><span>02</span><h3>Свяжитесь с владельцем</h3><p>Отправьте сообщение и уточните детали аренды.</p></article>
+        <article><span>03</span><h3>Разместите объявление</h3><p>Добавьте информацию о своём жилье и дождитесь откликов.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="logo footer-logo" href="#">Home4U</a>
+    <p>© 2026 Home4U. Сервис поиска и аренды жилья.</p>
+  </footer>
+
+  <dialog class="modal" id="create-modal" aria-labelledby="create-title">
+    <div class="modal-header"><h2 id="create-title">Создать объявление</h2><button class="close-modal" type="button" aria-label="Закрыть">×</button></div>
+    <form id="create-form" novalidate>
+      <label for="property-title">Название жилья</label>
+      <input id="property-title" name="title" type="text" minlength="3" maxlength="70" required placeholder="Например, уютная квартира">
+      <label for="property-location">Город или адрес</label>
+      <input id="property-location" name="location" type="text" minlength="2" required placeholder="Город, страна">
+      <label for="property-price">Цена за ночь ($)</label>
+      <input id="property-price" name="price" type="number" min="1" max="100000" required placeholder="200">
+      <label for="property-description">Описание</label>
+      <textarea id="property-description" name="description" minlength="10" maxlength="500" required rows="3" placeholder="Расскажите о жилье (не менее 10 символов)"></textarea>
+      <label for="property-photo">Фото (необязательно)</label>
+      <input id="property-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+      <img class="photo-preview" id="photo-preview" alt="Предпросмотр фото" hidden>
+      <p class="form-error" id="create-error" role="alert"></p>
+      <button class="primary-button modal-submit" type="submit">Опубликовать</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="contact-modal" aria-labelledby="contact-title">
+    <div class="modal-header"><h2 id="contact-title">Связаться с арендодателем</h2><button class="close-modal" type="button" aria-label="Закрыть">×</button></div>
+    <p class="modal-context" id="contact-context"></p>
+    <form id="contact-form" novalidate>
+      <label for="contact-name">Ваше имя</label>
+      <input id="contact-name" name="name" type="text" minlength="2" required placeholder="Как к вам обращаться">
+      <label for="contact-email">Электронная почта</label>
+      <input id="contact-email" name="email" type="email" required placeholder="name@example.com">
+      <label for="contact-message">Сообщение</label>
+      <textarea id="contact-message" name="message" minlength="10" required rows="3" placeholder="Напишите арендодателю"></textarea>
+      <p class="form-error" id="contact-error" role="alert"></p>
+      <button class="primary-button modal-submit" type="submit">Отправить сообщение</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-small" id="profile-modal" aria-labelledby="profile-title">
+    <div class="modal-header"><h2 id="profile-title">Вход</h2><button class="close-modal" type="button" aria-label="Закрыть">×</button></div>
+
+    <div id="auth-guest">
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" type="button" role="tab" aria-selected="true" data-mode="login">Вход</button>
+        <button class="auth-tab" type="button" role="tab" aria-selected="false" data-mode="register">Регистрация</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <div class="register-only" hidden>
+          <label for="auth-name">Имя</label>
+          <input id="auth-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться">
+        </div>
+        <label for="auth-email">Электронная почта</label>
+        <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+        <label for="auth-password">Пароль</label>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Не менее 6 символов">
+        <p class="form-error" id="auth-error" role="alert"></p>
+        <button class="primary-button modal-submit" id="auth-submit" type="submit">Войти</button>
+      </form>
+      <p class="auth-hint">Демо-аккаунт: ingrid@home4u.test<br>пароль: password123</p>
+    </div>
+
+    <div id="auth-user" hidden>
+      <p class="auth-user-name" id="auth-user-name"></p>
+      <p class="modal-context" id="auth-user-email"></p>
+      <button class="primary-button modal-submit" id="logout-button" type="button">Выйти</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

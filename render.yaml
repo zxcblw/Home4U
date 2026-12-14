@@ -1,0 +1,16 @@
+# Render Blueprint: бэкенд (и заодно весь сайт) одним сервисом
+services:
+  - type: web
+    name: home4u
+    runtime: node
+    plan: free
+    buildCommand: cd server && npm install
+    startCommand: cd server && node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DB_PATH
+        value: ./data/home4u.db
+      # Адрес фронтенда на Netlify / GitHub Pages / Vercel (через запятую, если несколько)
+      - key: CORS_ORIGIN
+        value: https://ВАШ-САЙТ.netlify.app
