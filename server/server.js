@@ -14,15 +14,19 @@ const ROOT = path.join(__dirname, '..');
 
 // ---------- CORS ----------
 const allowed = (process.env.CORS_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
-app.use(cors({
-  origin(origin, cb) {
-    // запросы без Origin (curl, тот же домен) пропускаем
-    if (!origin || allowed.includes(origin)) return cb(null, true);
-    cb(new Error('Origin не разрешён политикой CORS'));
-  },
-  methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
+app.use((req, res, next) => {
+  cors({
+    origin(origin, cb) {
+      // запросы без Origin (curl) и из списка CORS_ORIGIN пропускаем
+      if (!origin || allowed.includes(origin)) return cb(null, true);
+      // запросы с того же адреса, где работает сервер (сайт и API на одном хостинге)
+      try { if (new URL(origin).host === req.get('host')) return cb(null, true); } catch (e) { /* неверный Origin */ }
+      cb(new Error('Origin не разрешён политикой CORS'));
+    },
+    methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+  })(req, res, next);
+});
 app.use(express.json({ limit: '5mb' })); // фото приходит как base64
 
 // ---------- Статика фронтенда (только публичные папки, .env недоступен) ----------
